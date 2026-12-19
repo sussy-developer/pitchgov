@@ -1,0 +1,93 @@
+.problem-section {
+  position: relative;
+  z-index: 10;
+  min-height: 100vh;
+  width: 100%;
+  background-color: transparent;
+  color: #1a1a2e;
+  padding: clamp(80px, 10vh, 150px) 0 clamp(20px, 4vh, 40px) 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+}
+
+/* (The rest of the unused problem-header/cards classes are removed since you deleted the jsx content earlier, keeping it clean) */
+
+.problem-bg-box {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background-color: #ffffff;
+  /* Distinct ellipse spotlight shape */
+  background-image: radial-gradient(ellipse 70% 60% at 50% 0%, rgba(188, 79, 79, 0.4) 0%, rgba(255, 255, 255, 0) 100%);
+  border: none;
+  border-radius: 40px;
+  z-index: 0;
+}
+
+.problem-content {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: flex-start;
+  width: 100%;
+  max-width: 1400px;
+  min-height: 75vh;
+  padding: 0 clamp(1.5rem, 5vw, 5rem);
+  box-sizing: border-box;
+  gap: clamp(2rem, 5vw, 4rem);
+}
+
+.problem-left-text {
+  flex: 1.2;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  text-align: left;
+}
+
+.problem-left-text h2 {
+  font-size: clamp(2rem, 4vw, 3.5rem);
+  font-weight: 800;
+  color: #1a1a2e;
+  margin: 0;
+  line-height: 1.2;
+  letter-spacing: -0.03em;
+}
+
+.problem-subtext {
+  font-size: clamp(1.4rem, 2.5vw, 2rem);
+  font-weight: 700;
+  color: #1a1a2e;
+  margin-top: 1rem;
+  margin-bottom: 2rem;
+  letter-spacing: -0.02em;
+}
+
+.problem-paragraph {
+  font-size: clamp(1rem, 1.2vw, 1.15rem);
+  color: #4a4a5e;
+  line-height: 1.7;
+  max-width: 100%;
+}
+
+.problem-paragraph strong {
+  color: var(--violet-dark, #BC4F4F);
+}
+
+.problem-right-graphic {
+  flex: 1;
+  /* Holds space for a graphic on the right */
+}
+
+@media (max-width: 968px) {
+  .problem-content {
+    flex-direction: column;
+    padding-top: clamp(2rem, 8vh, 5rem);
+  }
+}
