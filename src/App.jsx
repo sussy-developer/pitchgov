@@ -14,18 +14,48 @@ import Footer from './components/Footer/Footer';
 import CustomCursor from './components/CustomCursor/CustomCursor';
 import DashboardApp from './pitchgov/DashboardApp';
 
+function isPortalPath(pathname = window.location.pathname) {
+  return (
+    pathname.startsWith('/login') ||
+    pathname.startsWith('/register') ||
+    pathname.startsWith('/government') ||
+    pathname.startsWith('/dashboard')
+  );
+}
+
 function App() {
-  const [showDashboard, setShowDashboard] = useState(false);
+  const [showDashboard, setShowDashboard] = useState(() => isPortalPath());
+  const [portalEntryMode, setPortalEntryMode] = useState(() =>
+    window.location.pathname.startsWith('/login') ? 'login' : 'register'
+  );
   const transitionRef = useRef(null);
   const transitionLogoRef = useRef(null);
 
-  const handleNavigation = (toDashboard) => {
+  React.useEffect(() => {
+    const onPopState = () => {
+      const p = window.location.pathname;
+      setShowDashboard(isPortalPath(p));
+      if (p.startsWith('/login')) setPortalEntryMode('login');
+      if (p.startsWith('/register')) setPortalEntryMode('register');
+    };
+    window.addEventListener('popstate', onPopState);
+    return () => window.removeEventListener('popstate', onPopState);
+  }, []);
+
+  const handleNavigation = (toDashboard, targetPath) => {
+    if (toDashboard) {
+      setPortalEntryMode(targetPath === '/login' ? 'login' : 'register');
+    }
+
     // 1. Slide overlay UP from bottom
     gsap.to(transitionRef.current, {
       y: '0%',
       duration: 0.8,
       ease: 'expo.inOut',
       onComplete: () => {
+        if (targetPath) {
+          window.history.pushState({}, '', targetPath);
+        }
         // Toggle the app view while fully obscured
         setShowDashboard(toDashboard);
         window.scrollTo(0, 0);
@@ -66,11 +96,15 @@ function App() {
         </div>
 
         {showDashboard ? (
-          <DashboardApp onBack={() => handleNavigation(false)} />
+          <DashboardApp
+            key={portalEntryMode}
+            initialMode={portalEntryMode}
+            onBack={() => handleNavigation(false, '/')}
+          />
         ) : (
           <>
             <Preloader />
-            <Nav onGetStarted={() => handleNavigation(true)} />
+            <Nav onGetStarted={() => handleNavigation(true, '/register')} />
             <main>
               <Hero />
               <ProblemSection />

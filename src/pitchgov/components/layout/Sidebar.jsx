@@ -10,11 +10,11 @@ import {
   User, 
   Settings, 
   LogOut, 
-  Building2,
+  FileUp,
   PanelLeftClose,
   X
 } from 'lucide-react';
-import { startupProfile } from '../../data/startupData';
+import { startupProfile as defaultStartupProfile } from '../../data/startupData';
 import PitchgovLogo from '../ui/PitchgovLogo';
 import './Sidebar.css';
 
@@ -24,17 +24,22 @@ export default function Sidebar({
   unreadCount, 
   isMobileOpen, 
   setIsMobileOpen,
-  isSidebarCollapsed,
   onToggleSidebarCollapse,
-  onOpenNotifications 
+  onOpenNotifications,
+  activeStartup,
+  applicationsCount = 2,
+  onNavigateSection,
+  onLogout
 }) {
+  const profile = activeStartup || defaultStartupProfile;
   const mainNav = [
     { id: 'dashboard', label: 'Dashboard', icon: LayoutDashboard },
-    { id: 'opportunities', label: 'Find Opportunities', icon: Search, badge: '12' },
-    { id: 'matches', label: 'My Matches', icon: Sparkles },
-    { id: 'applications', label: 'My Applications', icon: FileText, badge: '5' },
-    { id: 'projects', label: 'My Projects', icon: FolderKanban, badge: '1' },
-    { id: 'funding', label: 'Funding', icon: Coins }
+    { id: 'submit-idea', label: 'Submit Idea / Pitch', icon: FileUp, sectionSelector: '#submit-idea-section' },
+    { id: 'opportunities', label: 'Find Opportunities', icon: Search, badge: '12', sectionSelector: '.opportunity-section' },
+    { id: 'matches', label: 'My Matches', icon: Sparkles, sectionSelector: '.ai-matching-section' },
+    { id: 'applications', label: 'My Applications', icon: FileText, badge: String(applicationsCount), sectionSelector: '.applications-section' },
+    { id: 'projects', label: 'My Projects', icon: FolderKanban, badge: '1', sectionSelector: '.active-project-section' },
+    { id: 'funding', label: 'Funding', icon: Coins, sectionSelector: '.active-project-section' }
   ];
 
   const systemNav = [
@@ -48,6 +53,9 @@ export default function Sidebar({
       navItem.action();
     } else {
       setActiveTab(navItem.id);
+      if (navItem.sectionSelector && onNavigateSection) {
+        onNavigateSection(navItem.sectionSelector);
+      }
     }
     if (isMobileOpen) {
       setIsMobileOpen(false);
@@ -146,13 +154,13 @@ export default function Sidebar({
         <div className="sidebar-footer">
           <div className="startup-profile-card">
             <div className="startup-avatar">
-              {startupProfile.avatarInitials}
+              {profile.avatarInitials}
             </div>
             <div className="startup-info">
-              <span className="startup-name">{startupProfile.name}</span>
-              <span className="startup-meta">{startupProfile.stage} • {startupProfile.sector}</span>
+              <span className="startup-name">{profile.name}</span>
+              <span className="startup-meta">{profile.stage} • {profile.sector}</span>
             </div>
-            <button className="btn-logout" title="Sign out">
+            <button type="button" className="btn-logout" title="Sign out" aria-label="Sign out" onClick={onLogout}>
               <LogOut size={16} />
             </button>
           </div>

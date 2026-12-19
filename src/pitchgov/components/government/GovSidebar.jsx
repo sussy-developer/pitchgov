@@ -11,10 +11,11 @@ import {
   ShieldCheck, 
   ArrowRightLeft,
   PanelLeftClose,
+  LogOut,
   X 
 } from 'lucide-react';
 import PitchgovLogo from '../ui/PitchgovLogo';
-import { govtProfile } from '../../data/governmentData';
+import { govtProfile as defaultGovtProfile } from '../../data/governmentData';
 import './GovSidebar.css';
 
 export default function GovSidebar({ 
@@ -22,20 +23,25 @@ export default function GovSidebar({
   setActiveTab, 
   isMobileOpen, 
   setIsMobileOpen, 
-  isSidebarCollapsed,
   onToggleSidebarCollapse,
   onSwitchToStartupView,
-  onOpenNotifications 
+  onOpenNotifications,
+  govtProfile,
+  applicationsCount = 43,
+  unreadCount = 3,
+  onNavigateSection,
+  onLogout
 }) {
+  const activeProfile = govtProfile || defaultGovtProfile;
   const govNav = [
     { id: 'dashboard', label: 'Dashboard', icon: LayoutDashboard },
-    { id: 'requirements', label: 'My Requirements', icon: FileText, badge: '08' },
-    { id: 'matches', label: 'Startup Matches', icon: Sparkles, badge: '126' },
-    { id: 'applications', label: 'Applications', icon: FileCheck, badge: '43' },
-    { id: 'projects', label: 'Funded Projects', icon: FolderKanban, badge: '12' },
-    { id: 'funding', label: 'Funding & Milestones', icon: Coins },
-    { id: 'impact', label: 'Impact & Analytics', icon: BarChart3 },
-    { id: 'notifications', label: 'Notifications', icon: Bell, badge: '3', action: onOpenNotifications }
+    { id: 'requirements', label: 'My Requirements', icon: FileText, badge: '08', sectionSelector: '.gov-challenges-section' },
+    { id: 'matches', label: 'Startup Matches', icon: Sparkles, badge: '126', sectionSelector: '.gov-ai-centerpiece-section' },
+    { id: 'applications', label: 'Applications', icon: FileCheck, badge: String(applicationsCount), sectionSelector: '.gov-apps-section' },
+    { id: 'projects', label: 'Funded Projects', icon: FolderKanban, badge: '12', sectionSelector: '.gov-projects-section' },
+    { id: 'funding', label: 'Funding & Milestones', icon: Coins, sectionSelector: '.gov-projects-section' },
+    { id: 'impact', label: 'Impact & Analytics', icon: BarChart3, sectionSelector: '.gov-impact-section' },
+    { id: 'notifications', label: 'Notifications', icon: Bell, badge: unreadCount > 0 ? String(unreadCount) : null, action: onOpenNotifications }
   ];
 
   const handleNavClick = (item) => {
@@ -43,6 +49,9 @@ export default function GovSidebar({
       item.action();
     } else {
       setActiveTab(item.id);
+      if (item.sectionSelector && onNavigateSection) {
+        onNavigateSection(item.sectionSelector);
+      }
     }
     if (isMobileOpen) {
       setIsMobileOpen(false);
@@ -135,12 +144,31 @@ export default function GovSidebar({
 
           <div className="gov-profile-card">
             <div className="gov-avatar-badge">
-              {govtProfile.avatarInitials}
+              {activeProfile.avatarInitials}
             </div>
             <div className="gov-info-col">
-              <span className="gov-dept-name">{govtProfile.department}</span>
-              <span className="gov-sub-role">{govtProfile.officerName}</span>
+              <span className="gov-dept-name">{activeProfile.department}</span>
+              <span className="gov-sub-role">{activeProfile.officerName}</span>
             </div>
+            {onLogout && (
+              <button
+                type="button"
+                onClick={onLogout}
+                title="Sign out"
+                aria-label="Sign out"
+                style={{
+                  marginLeft: 'auto',
+                  background: 'none',
+                  border: 'none',
+                  cursor: 'pointer',
+                  color: 'var(--purple-deep)',
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                }}
+              >
+                <LogOut size={15} />
+              </button>
+            )}
           </div>
         </div>
       </aside>

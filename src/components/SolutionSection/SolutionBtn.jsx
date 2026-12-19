@@ -2,8 +2,13 @@ import React from 'react';
 import styled from 'styled-components';
 
 const SolutionBtn = () => {
+  const handleScrollToHowItWorks = () => {
+    const el = document.querySelector('.how-it-works-container');
+    if (el) el.scrollIntoView({ behavior: 'smooth' });
+  };
+
   return (
-    <StyledBtn className="magnetic-target cursor-pointer">
+    <StyledBtn type="button" className="magnetic-target cursor-pointer" onClick={handleScrollToHowItWorks}>
       <div className="btn-text-wrapper">
         <span className="btn-text">Discover How</span>
         <span className="btn-text hover-text">Discover How</span>

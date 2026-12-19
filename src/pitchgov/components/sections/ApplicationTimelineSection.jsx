@@ -1,12 +1,13 @@
 import React from 'react';
-import { Check, ArrowRight } from 'lucide-react';
+import { Check, ArrowRight, FileText, Video } from 'lucide-react';
 import SectionHeading from '../ui/SectionHeading';
-import { applicationsList } from '../../data/startupData';
+import { applicationsList as defaultApplicationsList } from '../../data/startupData';
 import { useScrollReveal } from '../../hooks/useScrollReveal';
 import './ApplicationTimelineSection.css';
 
-export default function ApplicationTimelineSection({ onSelectApplication }) {
+export default function ApplicationTimelineSection({ submissions = [], onSelectApplication }) {
   const [sectionRef, isRevealed] = useScrollReveal({ threshold: 0.15 });
+  const items = submissions.length > 0 ? submissions : defaultApplicationsList;
 
   return (
     <section className="applications-section" ref={sectionRef}>
@@ -15,12 +16,12 @@ export default function ApplicationTimelineSection({ onSelectApplication }) {
         <SectionHeading
           badge="04 — PIPELINE TRACKING"
           title="Your applications."
-          subtitle="Keep track of every opportunity you’ve pursued and monitor real-time review progress by government evaluation boards."
+          subtitle="Keep track of every idea PDF and pitching video you’ve dispatched to government evaluation boards."
         />
       </div>
 
       <div className="applications-list-container">
-        {applicationsList.map((app, appIdx) => {
+        {items.map((app, appIdx) => {
           const progressPercent = (app.currentStageIndex / (app.stages.length - 1)) * 100;
           const containerDelay = 150 + appIdx * 150;
 
@@ -34,7 +35,23 @@ export default function ApplicationTimelineSection({ onSelectApplication }) {
               <div className="app-card-header">
                 <div className="app-title-group">
                   <span className="app-dept-tag">{app.department}</span>
-                  <h3 className="app-opportunity-title">{app.opportunityTitle}</h3>
+                  <h3 className="app-opportunity-title">{app.ideaTitle || app.opportunityTitle}</h3>
+                  {(app.pdfDocument || app.pitchVideoUrl) && (
+                    <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.5rem', marginTop: '0.35rem' }}>
+                      {app.pdfDocument && (
+                        <span className="badge-pill badge-purple" style={{ fontSize: '0.72rem', padding: '0.2rem 0.65rem' }}>
+                          <FileText size={12} />
+                          <span>{app.pdfDocument.fileName}</span>
+                        </span>
+                      )}
+                      {app.pitchVideoUrl && (
+                        <span className="badge-pill badge-success" style={{ fontSize: '0.72rem', padding: '0.2rem 0.65rem' }}>
+                          <Video size={12} />
+                          <span>Pitch Video Attached</span>
+                        </span>
+                      )}
+                    </div>
+                  )}
                 </div>
 
                 <div className={`app-status-badge ${app.badgeType}`}>

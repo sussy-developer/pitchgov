@@ -1,6 +1,6 @@
 import React from 'react';
 import { Bell, Menu, UserCheck, PanelLeftOpen } from 'lucide-react';
-import { startupProfile } from '../../data/startupData';
+import { startupProfile as defaultStartupProfile } from '../../data/startupData';
 import './Topbar.css';
 
 export default function Topbar({ 
@@ -8,10 +8,16 @@ export default function Topbar({
   onOpenNotifications, 
   unreadCount,
   isSidebarCollapsed,
-  onToggleSidebarCollapse
+  onToggleSidebarCollapse,
+  activeStartup
 }) {
-  // Current local date formatted as September 7, 2026
-  const formattedDate = "September 7, 2026";
+  const profile = activeStartup || defaultStartupProfile;
+  // Current local date formatted cleanly
+  const formattedDate = new Date().toLocaleDateString('en-US', {
+    month: 'long',
+    day: 'numeric',
+    year: 'numeric',
+  });
 
   return (
     <header className="topbar">
@@ -45,10 +51,10 @@ export default function Topbar({
           </div>
         </div>
         <h1 className="topbar-welcome-heading">
-          Good morning, {startupProfile.name}.
+          Good morning, {profile.name}.
         </h1>
         <p className="topbar-subtitle">
-          Your next opportunity could already be waiting.
+          {profile.dpiitNumber ? `${profile.legalName} (${profile.dpiitNumber})` : 'Your next opportunity could already be waiting.'}
         </p>
       </div>
 
@@ -74,12 +80,13 @@ export default function Topbar({
 
         {/* Profile Pill */}
         <button 
+          type="button"
           className="btn-secondary" 
           style={{ padding: '0.5rem 1rem', fontSize: '0.85rem', gap: '0.5rem' }}
           title="Startup Profile"
         >
           <UserCheck size={16} color="var(--purple-primary)" />
-          <span>{startupProfile.name}</span>
+          <span>{profile.name}</span>
         </button>
 
         {/* Mobile Hamburger Menu */}

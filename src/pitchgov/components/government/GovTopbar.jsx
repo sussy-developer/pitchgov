@@ -1,6 +1,6 @@
 import React from 'react';
 import { Bell, Search, Menu, Building2, ShieldCheck, PanelLeftOpen } from 'lucide-react';
-import { govtProfile } from '../../data/governmentData';
+import { govtProfile as defaultGovtProfile } from '../../data/governmentData';
 import './GovTopbar.css';
 
 export default function GovTopbar({ 
@@ -8,8 +8,10 @@ export default function GovTopbar({
   onOpenNotifications, 
   unreadCount,
   isSidebarCollapsed,
-  onToggleSidebarCollapse
+  onToggleSidebarCollapse,
+  govtProfile
 }) {
+  const activeProfile = govtProfile || defaultGovtProfile;
   return (
     <header className="gov-topbar">
       <div className="gov-topbar-left">
@@ -42,7 +44,7 @@ export default function GovTopbar({
           </div>
         </div>
         <h1 className="gov-welcome-heading">
-          Good morning, {govtProfile.department}.
+          Good morning, {activeProfile.department}.
         </h1>
         <p className="gov-topbar-subtitle">
           Monitor challenges, discover capable startups, and track innovation outcomes.
@@ -56,8 +58,8 @@ export default function GovTopbar({
             <Building2 size={16} />
           </div>
           <div className="dept-badge-text">
-            <span className="dept-badge-title">{govtProfile.department}</span>
-            <span className="dept-badge-sub">Government Account</span>
+            <span className="dept-badge-title">{activeProfile.department}</span>
+            <span className="dept-badge-sub">{activeProfile.officerName} • Government Account</span>
           </div>
         </div>
 

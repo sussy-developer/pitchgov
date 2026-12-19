@@ -9,21 +9,35 @@ import GovFundedProjectsSection from './sections/GovFundedProjectsSection';
 import GovImpactSection from './sections/GovImpactSection';
 import GovFinalSection from './sections/GovFinalSection';
 import OpportunityModal from '../ui/OpportunityModal';
+import GovSubmissionReviewModal from './GovSubmissionReviewModal';
 import NotificationDrawer from '../ui/NotificationDrawer';
-import { recommendedOpportunities, notificationsList } from '../../data/startupData';
+import { recommendedOpportunities, notificationsList as defaultNotifications } from '../../data/startupData';
 
-export default function GovDashboardLayout({ onSwitchToStartupView }) {
+export default function GovDashboardLayout({
+  govtProfile,
+  submissions = [],
+  notifications: storeNotifications,
+  onSwitchToStartupView,
+  onLogout,
+}) {
   const [activeTab, setActiveTab] = useState('dashboard');
   const [isMobileOpen, setIsMobileOpen] = useState(false);
   const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false);
   const [selectedEval, setSelectedEval] = useState(null);
+  const [selectedSubmissionId, setSelectedSubmissionId] = useState(null);
   const [isNotifOpen, setIsNotifOpen] = useState(false);
-  const [notifications, setNotifications] = useState(notificationsList);
+  const [readIds, setReadIds] = useState([]);
 
-  const unreadCount = notifications.filter(n => !n.read).length;
+  const activeNotifications = (storeNotifications || defaultNotifications).map((n) =>
+    readIds.includes(n.id) ? { ...n, read: true } : n
+  );
+  const unreadCount = activeNotifications.filter((n) => !n.read).length;
+
+  // Keep modal reactive when status updates inside the store
+  const activeSubmission = submissions.find((s) => s.id === selectedSubmissionId) || null;
 
   const handleMarkAllRead = () => {
-    setNotifications(prev => prev.map(n => ({ ...n, read: true })));
+    setReadIds(activeNotifications.map((n) => n.id));
   };
 
   const handleSelectFullEvaluation = () => {
@@ -31,13 +45,18 @@ export default function GovDashboardLayout({ onSwitchToStartupView }) {
   };
 
   const toggleSidebarCollapse = () => {
-    setIsSidebarCollapsed(prev => !prev);
+    setIsSidebarCollapsed((prev) => !prev);
+  };
+
+  const scrollToSection = (selector) => {
+    const el = document.querySelector(selector);
+    if (el) el.scrollIntoView({ behavior: 'smooth' });
   };
 
   return (
     <div className={`app-container ${isSidebarCollapsed ? 'sidebar-collapsed' : ''}`}>
       {/* Government Navigation Sidebar */}
-      <GovSidebar 
+      <GovSidebar
         activeTab={activeTab}
         setActiveTab={setActiveTab}
         isMobileOpen={isMobileOpen}
@@ -46,18 +65,24 @@ export default function GovDashboardLayout({ onSwitchToStartupView }) {
         onToggleSidebarCollapse={toggleSidebarCollapse}
         onSwitchToStartupView={onSwitchToStartupView}
         onOpenNotifications={() => setIsNotifOpen(true)}
+        govtProfile={govtProfile}
+        applicationsCount={submissions.length}
+        unreadCount={unreadCount}
+        onNavigateSection={scrollToSection}
+        onLogout={onLogout}
       />
 
       {/* Main Page Layout Wrapper */}
       <div className="main-wrapper">
         <main className="content-area">
           {/* Top Bar Header */}
-          <GovTopbar 
+          <GovTopbar
             onToggleMobileMenu={() => setIsMobileOpen(!isMobileOpen)}
             onOpenNotifications={() => setIsNotifOpen(true)}
             unreadCount={unreadCount}
             isSidebarCollapsed={isSidebarCollapsed}
             onToggleSidebarCollapse={toggleSidebarCollapse}
+            govtProfile={govtProfile}
           />
 
           {/* Vertical Scroll Storytelling Command Center */}
@@ -78,7 +103,10 @@ export default function GovDashboardLayout({ onSwitchToStartupView }) {
             <hr className="section-divider" />
 
             {/* SECTION 04: APPLICATIONS REVIEW QUEUE */}
-            <GovApplicationsSection onReviewApplication={() => setSelectedEval(recommendedOpportunities[0])} />
+            <GovApplicationsSection
+              submissions={submissions}
+              onReviewApplication={(sub) => setSelectedSubmissionId(sub.id)}
+            />
 
             <hr className="section-divider" />
 
@@ -100,15 +128,22 @@ export default function GovDashboardLayout({ onSwitchToStartupView }) {
 
       {/* Interactive Overlays */}
       {selectedEval && (
-        <OpportunityModal 
+        <OpportunityModal
           opportunity={selectedEval}
           onClose={() => setSelectedEval(null)}
         />
       )}
 
+      {activeSubmission && (
+        <GovSubmissionReviewModal
+          submission={activeSubmission}
+          onClose={() => setSelectedSubmissionId(null)}
+        />
+      )}
+
       {isNotifOpen && (
-        <NotificationDrawer 
-          notifications={notifications}
+        <NotificationDrawer
+          notifications={activeNotifications}
           onClose={() => setIsNotifOpen(false)}
           onMarkAllRead={handleMarkAllRead}
         />
