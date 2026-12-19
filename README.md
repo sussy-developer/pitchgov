@@ -13,6 +13,7 @@
 <h3>AI-Powered GovTech Procurement &amp; Innovation Matchmaking Platform</h3>
 
 <p>
+  <a href="https://pitchgov.amplify.app/"><img src="https://img.shields.io/badge/Live_Demo-pitchgov.amplify.app-277D36?style=flat-square" alt="Live Demo" /></a>
   <img src="https://img.shields.io/badge/React-19.2-BC4F4F?style=flat-square" alt="React 19.2" />
   <img src="https://img.shields.io/badge/Vite-8.2-E98B50?style=flat-square" alt="Vite 8.2" />
   <img src="https://img.shields.io/badge/GSAP-3.15-1A1A2E?style=flat-square" alt="GSAP 3.15" />
@@ -22,6 +23,10 @@
 
 <p>
   <em>Governments have the problems. Startups have the fixes. PitchGov is the AI bridge between them.</em>
+</p>
+
+<p>
+  <strong>Live Deployment:</strong> <a href="https://pitchgov.amplify.app/">https://pitchgov.amplify.app/</a>
 </p>
 
 </div>
